@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean, Text, Float
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean, Text, Float, JSON
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime
@@ -76,6 +76,7 @@ class Order(Base):
     platform_order_status = Column(String(50))
     company_order_status = Column(String(50))
     sync_status = Column(String(20), default="pending")
+    status = Column(String(20), default="preparing", nullable=False)  # preparing, shipped, in_transit, delivered
     logistics_company = Column(String(100))
     tracking_number = Column(String(100))
     platform_order_time = Column(DateTime)
@@ -132,13 +133,31 @@ class SyncConfig(Base):
     id = Column(Integer, primary_key=True, index=True)
     platform_id = Column(String(100), unique=True, nullable=False)
     is_enabled = Column(Boolean, default=False, nullable=False)
-    sync_frequency = Column(String(20), default="hourly", nullable=False)  # hourly, daily, weekly
+    sync_frequency = Column(String(20), default="5min", nullable=False)  # 5min, 10min, 30min, 2h, 5h, 12h, 1d
     last_sync_time = Column(DateTime, nullable=True)
     next_sync_time = Column(DateTime, nullable=True)
     status = Column(String(20), default="stopped", nullable=False)  # running, stopped, error
     error_message = Column(Text, nullable=True)
+    retry_count = Column(Integer, default=0, nullable=False)  # 重试次数
+    max_retries = Column(Integer, default=5, nullable=False)  # 最大重试次数
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+class SyncLog(Base):
+    """同步日志表"""
+    __tablename__ = "sync_log"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    platform_id = Column(String(100), nullable=False)
+    sync_type = Column(String(20), nullable=False)  # manual, scheduled
+    status = Column(String(20), nullable=False)  # success, failed, running
+    started_at = Column(DateTime, default=datetime.now, nullable=False)
+    finished_at = Column(DateTime, nullable=True)
+    duration_seconds = Column(Integer, nullable=True)
+    orders_synced = Column(Integer, default=0, nullable=False)
+    error_message = Column(Text, nullable=True)
+    retry_count = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime, default=datetime.now)
 
 class BusinessSystem(Base):
     """业务系统配置表"""

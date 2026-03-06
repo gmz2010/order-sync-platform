@@ -24,7 +24,7 @@ import pandas as pd
 import io
 
 # 导入数据库
-from src.models.database import get_db, User, Platform, Order, RpaOperationLog, BusinessSystem, hash_password, SyncConfig
+from src.models.database import get_db, User, Platform, Order, RpaOperationLog, BusinessSystem, hash_password, SyncConfig, SyncLog
 
 # 配置
 SECRET_KEY = "order-sync-platform-secret-key-2024"
@@ -106,7 +106,7 @@ from typing import Optional
 class SyncConfigCreate(BaseModel):
     platform_id: str = Field(..., description="平台ID")
     is_enabled: bool = Field(False, description="是否启用同步")
-    sync_frequency: str = Field("hourly", description="同步频次（hourly/daily/weekly）")
+    sync_frequency: str = Field("5min", description="同步频次（hourly/daily/weekly）")
 
 class SyncConfigUpdate(BaseModel):
     is_enabled: Optional[bool] = None
